@@ -1,5 +1,5 @@
 name: myapp
-description: "A new Flutter project."
+description: "App da disciplina Dispositivos Móveis — UNIT (Aracaju/SE)."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -11,6 +11,17 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+
+  # Firebase
+  firebase_core: ^2.32.0
+  firebase_auth: ^4.20.0
+  cloud_firestore: ^4.17.5
+  google_sign_in: ^6.2.1
+
+  # UI
+  flutter_svg: ^2.0.10
+
+  # Legado (telas MemoryBox ainda presentes em lib/)
   provider: ^6.1.2
   google_fonts: ^6.2.1
 

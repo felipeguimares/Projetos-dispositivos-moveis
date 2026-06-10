@@ -1,819 +1,125 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'app_state.dart';
-import 'timeline_page.dart';
-import 'categories_screen.dart';
-import 'search_screen.dart';
-import 'theme/app_theme.dart';
 
-void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => AppState(),
-      child: const MemoryBoxApp(),
-    ),
-  );
+import 'core/constants/app_colors.dart';
+import 'core/constants/app_routes.dart';
+import 'core/constants/app_text_styles.dart';
+import 'features/auth/presentation/forgot_password_screen.dart';
+import 'features/auth/presentation/login_screen.dart';
+import 'features/home/presentation/home_screen.dart';
+import 'features/tarefas/presentation/tarefa_form_screen.dart';
+import 'features/tarefas/presentation/tarefa_list_screen.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // After running `flutterfire configure`, pass DefaultFirebaseOptions:
+  // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp();
+  runApp(const App());
 }
 
-class MemoryBoxApp extends StatelessWidget {
-  const MemoryBoxApp({super.key});
+class App extends StatelessWidget {
+  const App({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'UNIT Tarefas',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.theme,
-      home: const MemoryBoxLogin(),
+      theme: _buildTheme(),
+      initialRoute: AppRoutes.login,
+      routes: {
+        AppRoutes.login: (_) => const LoginScreen(),
+        AppRoutes.forgotPassword: (_) => const ForgotPasswordScreen(),
+        AppRoutes.home: (_) => const HomeScreen(),
+        AppRoutes.tarefaList: (_) => const TarefaListScreen(),
+        AppRoutes.tarefaForm: (_) => const TarefaFormScreen(),
+      },
     );
   }
-}
 
-// ─── LOGIN ──────────────────────────────────────────────────────────────────
-
-class MemoryBoxLogin extends StatefulWidget {
-  const MemoryBoxLogin({super.key});
-
-  @override
-  State<MemoryBoxLogin> createState() => _MemoryBoxLoginState();
-}
-
-class _MemoryBoxLoginState extends State<MemoryBoxLogin> {
-  bool esconderSenha = true;
-  final emailController = TextEditingController();
-  final senhaController = TextEditingController();
-
-  @override
-  void dispose() {
-    emailController.dispose();
-    senhaController.dispose();
-    super.dispose();
-  }
-
-  void aviso(String texto) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(texto),
-        duration: const Duration(seconds: 1),
-        backgroundColor: const Color(0xffa44a62),
+  ThemeData _buildTheme() {
+    return ThemeData(
+      useMaterial3: true,
+      scaffoldBackgroundColor: AppColors.background,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColors.primary,
+        primary: AppColors.primary,
+        error: AppColors.error,
+        surface: AppColors.background,
       ),
-    );
-  }
-
-  void entrar() {
-    if (emailController.text.isEmpty || senhaController.text.isEmpty) {
-      aviso('Preencha e-mail e senha');
-      return;
-    }
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const MainShell()),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 390),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(28, 76, 28, 42),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'MemoryBox',
-                      style: TextStyle(
-                        color: Color(0xffa44a62),
-                        fontSize: 35,
-                        height: 1.05,
-                        fontWeight: FontWeight.w700,
-                        fontStyle: FontStyle.italic,
-                        fontFamily: 'serif',
-                      ),
-                    ),
-                    const SizedBox(height: 25),
-                    const Text(
-                      'Bem-vindo ao seu',
-                      style: TextStyle(
-                        color: Color(0xff2d2a24),
-                        fontSize: 32,
-                        height: 1.12,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: 'serif',
-                      ),
-                    ),
-                    const Text(
-                      'baú de memórias',
-                      style: TextStyle(
-                        color: Color(0xffa44a62),
-                        fontSize: 31,
-                        height: 1.2,
-                        fontWeight: FontWeight.w400,
-                        fontStyle: FontStyle.italic,
-                        fontFamily: 'serif',
-                      ),
-                    ),
-                    const SizedBox(height: 27),
-                    const Text(
-                      'Um espaço sagrado para guardar os\nMomentos que o tempo não deve apagar.',
-                      style: TextStyle(
-                        color: Color(0xff56514a),
-                        fontSize: 18,
-                        height: 1.42,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                    const SizedBox(height: 27),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(30, 34, 30, 36),
-                      decoration: BoxDecoration(
-                        color: const Color(0xfffbf8df),
-                        borderRadius: BorderRadius.circular(38),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(left: 4),
-                            child: Text(
-                              'E-MAIL',
-                              style: TextStyle(
-                                color: Color(0xff5f5a50),
-                                fontSize: 16,
-                                letterSpacing: 4.2,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 13),
-                          _campoTexto(
-                            controller: emailController,
-                            hint: 'seu@email.com',
-                            icon: Icons.email_outlined,
-                            teclado: TextInputType.emailAddress,
-                          ),
-                          const SizedBox(height: 31),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 4, right: 12),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'SENHA',
-                                  style: TextStyle(
-                                    color: Color(0xff5f5a50),
-                                    fontSize: 16,
-                                    letterSpacing: 4.2,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                GestureDetector(
-                                  onTap: () => aviso('Recuperar senha'),
-                                  child: const Text(
-                                    'Esqueceu?',
-                                    style: TextStyle(
-                                      color: Color(0xffa44a62),
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 13),
-                          _campoSenha(),
-                          const SizedBox(height: 33),
-                          InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: entrar,
-                            child: Container(
-                              width: double.infinity,
-                              height: 62,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                gradient: const LinearGradient(
-                                  colors: [Color(0xffa74860), Color(0xfff47a9a)],
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xffa44a62).withOpacity(0.22),
-                                    blurRadius: 18,
-                                    offset: const Offset(0, 10),
-                                  ),
-                                ],
-                              ),
-                              child: const Text(
-                                'Entrar',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          Center(
-                            child: GestureDetector(
-                              onTap: () => aviso('Criar nova conta'),
-                              child: RichText(
-                                text: const TextSpan(
-                                  style: TextStyle(
-                                    color: Color(0xff4d493f),
-                                    fontSize: 15,
-                                  ),
-                                  children: [
-                                    TextSpan(text: 'Não tem uma conta? '),
-                                    TextSpan(
-                                      text: 'Criar nova conta',
-                                      style: TextStyle(
-                                        color: Color(0xffa44a62),
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 31),
-                          Row(
-                            children: [
-                              _linha(),
-                              const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 18),
-                                child: Text(
-                                  'OU',
-                                  style: TextStyle(
-                                    color: Color(0xff6a655a),
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              _linha(),
-                            ],
-                          ),
-                          const SizedBox(height: 26),
-                          Center(
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(28),
-                              onTap: entrar,
-                              child: Container(
-                                height: 37,
-                                padding: const EdgeInsets.symmetric(horizontal: 18),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xffeee9d7),
-                                  borderRadius: BorderRadius.circular(28),
-                                ),
-                                child: _googleTexto(),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+      dividerColor: AppColors.divider,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: AppTextStyles.h3,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.white,
+          disabledBackgroundColor: AppColors.divider,
+          minimumSize: const Size.fromHeight(52),
+          textStyle: AppTextStyles.button,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _campoTexto({
-    required TextEditingController controller,
-    required String hint,
-    required IconData icon,
-    required TextInputType teclado,
-  }) {
-    return TextField(
-      controller: controller,
-      keyboardType: teclado,
-      style: const TextStyle(color: Color(0xff56514a), fontSize: 17),
-      decoration: InputDecoration(
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          minimumSize: const Size.fromHeight(52),
+          side: const BorderSide(color: AppColors.divider),
+          textStyle: AppTextStyles.buttonSecondary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xffede8d3),
-        hintText: hint,
-        hintStyle: const TextStyle(color: Color(0xffaaa495), fontSize: 17),
-        prefixIcon: Icon(icon, color: const Color(0xff7b7468), size: 25),
+        fillColor: AppColors.surface,
+        labelStyle: AppTextStyles.label,
+        hintStyle: AppTextStyles.inputHint,
+        errorStyle: AppTextStyles.inputError,
+        prefixIconColor: AppColors.textSecondary,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      ),
-    );
-  }
-
-  Widget _campoSenha() {
-    return TextField(
-      controller: senhaController,
-      obscureText: esconderSenha,
-      style: const TextStyle(color: Color(0xff56514a), fontSize: 17),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: const Color(0xffede8d3),
-        hintText: '••••••••',
-        hintStyle: const TextStyle(
-          color: Color(0xffaaa495),
-          fontSize: 20,
-          letterSpacing: 4,
-        ),
-        prefixIcon: const Icon(Icons.lock_outline, color: Color(0xff7b7468), size: 25),
-        suffixIcon: IconButton(
-          onPressed: () => setState(() => esconderSenha = !esconderSenha),
-          icon: Icon(
-            esconderSenha ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-            color: const Color(0xff7b7468),
-          ),
-        ),
-        border: OutlineInputBorder(
+        enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: AppColors.divider),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      ),
-    );
-  }
-
-  Widget _linha() => Expanded(child: Container(height: 1, color: const Color(0xffe7e1c8)));
-
-  Widget _googleTexto() {
-    return RichText(
-      text: const TextSpan(
-        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        children: [
-          TextSpan(text: 'G', style: TextStyle(color: Color(0xff4285f4))),
-          TextSpan(text: 'o', style: TextStyle(color: Color(0xffdb4437))),
-          TextSpan(text: 'o', style: TextStyle(color: Color(0xfff4b400))),
-          TextSpan(text: 'g', style: TextStyle(color: Color(0xff4285f4))),
-          TextSpan(text: 'l', style: TextStyle(color: Color(0xff0f9d58))),
-          TextSpan(text: 'e', style: TextStyle(color: Color(0xffdb4437))),
-        ],
-      ),
-    );
-  }
-}
-
-// ─── SHELL PRINCIPAL (bottom nav) ───────────────────────────────────────────
-
-class MainShell extends StatefulWidget {
-  const MainShell({super.key, this.initialIndex = 0});
-  final int initialIndex;
-
-  @override
-  State<MainShell> createState() => _MainShellState();
-}
-
-class _MainShellState extends State<MainShell> {
-  late int _currentIndex;
-
-  @override
-  void initState() {
-    super.initState();
-    _currentIndex = widget.initialIndex;
-  }
-
-  final _pages = const [
-    MemoryTimelinePage(),
-    CategoriesScreen(),
-    SearchScreen(),
-    MemoryBoxPerfil(),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _pages,
-      ),
-      bottomNavigationBar: _BottomBar(
-        currentIndex: _currentIndex,
-        onTap: (i) => setState(() => _currentIndex = i),
-      ),
-    );
-  }
-}
-
-class _BottomBar extends StatelessWidget {
-  final int currentIndex;
-  final ValueChanged<int> onTap;
-
-  const _BottomBar({required this.currentIndex, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        height: 78,
-        decoration: BoxDecoration(
-          color: AppTheme.background,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 18,
-              offset: const Offset(0, -8),
-            ),
-          ],
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _navItem(Icons.auto_awesome_motion, 'TIMELINE', 0),
-            _navItem(Icons.sell_outlined, 'TAGS', 1),
-            _navItem(Icons.search, 'BUSCAR', 2),
-            _navItem(Icons.person_outline, 'PERFIL', 3),
-          ],
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
       ),
-    );
-  }
-
-  Widget _navItem(IconData icon, String texto, int index) {
-    final ativo = currentIndex == index;
-    return GestureDetector(
-      onTap: () => onTap(index),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 40,
-            height: 36,
-            decoration: BoxDecoration(
-              color: ativo ? const Color(0xffece8d5) : Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Icon(
-              icon,
-              size: 20,
-              color: ativo ? AppTheme.primary : const Color(0xff7e786d),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            texto,
-            style: TextStyle(
-              color: ativo ? AppTheme.primary : const Color(0xff7e786d),
-              fontSize: 9,
-              letterSpacing: 1,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─── PERFIL ─────────────────────────────────────────────────────────────────
-
-class MemoryBoxPerfil extends StatefulWidget {
-  const MemoryBoxPerfil({super.key});
-
-  @override
-  State<MemoryBoxPerfil> createState() => _MemoryBoxPerfilState();
-}
-
-class _MemoryBoxPerfilState extends State<MemoryBoxPerfil> {
-  final nomeController = TextEditingController(text: 'Helena Ferreira');
-  final emailPerfilController = TextEditingController(text: 'helena.ferreira@example.com');
-
-  @override
-  void dispose() {
-    nomeController.dispose();
-    emailPerfilController.dispose();
-    super.dispose();
-  }
-
-  void aviso(String texto) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(texto),
-        duration: const Duration(seconds: 1),
-        backgroundColor: AppTheme.primary,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 430),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(28, 24, 28, 34),
-                child: Column(
-                  children: [
-                    const Text(
-                      'MemoryBox',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Color(0xffa44a62),
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        fontStyle: FontStyle.italic,
-                        fontFamily: 'serif',
-                      ),
-                    ),
-                    const SizedBox(height: 46),
-                    _avatar(),
-                    const SizedBox(height: 26),
-                    const Text(
-                      'Minha Conta',
-                      style: TextStyle(
-                        color: Color(0xff2d2a24),
-                        fontSize: 33,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: 'serif',
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Membro desde Outubro 2023',
-                      style: TextStyle(color: Color(0xff56514a), fontSize: 17),
-                    ),
-                    const SizedBox(height: 52),
-                    _dadosConta(),
-                    const SizedBox(height: 54),
-                    _tituloSecao('CONFIGURAÇÕES'),
-                    const SizedBox(height: 17),
-                    _opcaoConfiguracao(
-                      texto: 'Mudar Senha',
-                      icon: Icons.lock_outline,
-                      onTap: () => aviso('Mudar senha'),
-                    ),
-                    const SizedBox(height: 16),
-                    _opcaoConfiguracao(
-                      texto: 'Notificações',
-                      icon: Icons.notifications_none,
-                      onTap: () => aviso('Notificações'),
-                    ),
-                    const SizedBox(height: 16),
-                    _opcaoConfiguracao(
-                      texto: 'Privacidade e Dados',
-                      icon: Icons.verified_user_outlined,
-                      onTap: () => aviso('Privacidade e dados'),
-                    ),
-                    const SizedBox(height: 60),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(builder: (_) => const MemoryBoxLogin()),
-                        );
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.logout, color: Color(0xff56514a), size: 25),
-                            SizedBox(width: 9),
-                            Text(
-                              'Sair',
-                              style: TextStyle(
-                                color: Color(0xff56514a),
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 44),
-                    _botaoExcluirConta(),
-                    const SizedBox(height: 8),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 18),
-                      child: Text(
-                        'ESTA AÇÃO É PERMANENTE E APAGARÁ TODAS AS SUAS MEMÓRIAS',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xff8b887d),
-                          fontSize: 10,
-                          height: 1.25,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+      cardTheme: CardThemeData(
+        color: AppColors.background,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: AppColors.divider),
         ),
       ),
-    );
-  }
-
-  Widget _avatar() {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: 140,
-          height: 140,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppTheme.surface,
-            border: Border.all(color: const Color(0xfffbf8df), width: 4),
-          ),
-          child: const Icon(Icons.person_outline, color: Color(0xff565d47), size: 74),
-        ),
-        Positioned(
-          right: 4,
-          bottom: 10,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(30),
-            onTap: () => aviso('Editar foto'),
-            child: Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: AppTheme.primary,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.edit, color: Colors.white, size: 17),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _dadosConta() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(26, 26, 26, 24),
-      decoration: BoxDecoration(
-        color: const Color(0xfffbf8df),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _tituloCampo('NOME COMPLETO'),
-          const SizedBox(height: 11),
-          _campoPerfil(controller: nomeController, icon: Icons.person_outline, teclado: TextInputType.name),
-          const SizedBox(height: 26),
-          _tituloCampo('E-MAIL'),
-          const SizedBox(height: 11),
-          _campoPerfil(controller: emailPerfilController, icon: Icons.email_outlined, teclado: TextInputType.emailAddress),
-          const SizedBox(height: 36),
-          Align(
-            alignment: Alignment.centerRight,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(22),
-              onTap: () => aviso('Alterações salvas'),
-              child: Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 36),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppTheme.primary,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: const Text(
-                  'Salvar Alterações',
-                  style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _tituloCampo(String texto) => Text(
-    texto,
-    style: const TextStyle(
-      color: Color(0xff5f5a50),
-      fontSize: 13,
-      letterSpacing: 3.2,
-      fontWeight: FontWeight.w600,
-    ),
-  );
-
-  Widget _campoPerfil({
-    required TextEditingController controller,
-    required IconData icon,
-    required TextInputType teclado,
-  }) {
-    return TextField(
-      controller: controller,
-      keyboardType: teclado,
-      style: const TextStyle(color: Color(0xff56514a), fontSize: 16),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: const Color(0xffede8d3),
-        suffixIcon: Icon(icon, color: const Color(0xff7b7468), size: 24),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(13),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
-      ),
-    );
-  }
-
-  Widget _tituloSecao(String texto) => Align(
-    alignment: Alignment.centerLeft,
-    child: Padding(
-      padding: const EdgeInsets.only(left: 26),
-      child: Text(
-        texto,
-        style: const TextStyle(
-          color: Color(0xff56514a),
-          fontSize: 13,
-          letterSpacing: 2.7,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    ),
-  );
-
-  Widget _opcaoConfiguracao({
-    required String texto,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Container(
-        height: 80,
-        padding: const EdgeInsets.symmetric(horizontal: 26),
-        decoration: BoxDecoration(
-          color: const Color(0xffede8d3),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 45,
-              height: 45,
-              decoration: const BoxDecoration(color: Color(0xfffbf8df), shape: BoxShape.circle),
-              child: Icon(icon, color: AppTheme.primary, size: 25),
-            ),
-            const SizedBox(width: 20),
-            Expanded(
-              child: Text(
-                texto,
-                style: const TextStyle(color: Color(0xff3f3b34), fontSize: 17, fontWeight: FontWeight.w500),
-              ),
-            ),
-            const Icon(Icons.chevron_right, color: Color(0xff7b7468), size: 28),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _botaoExcluirConta() {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: () => aviso('Excluir conta'),
-      child: Container(
-        width: double.infinity,
-        height: 58,
-        margin: const EdgeInsets.symmetric(horizontal: 18),
-        decoration: BoxDecoration(
-          color: const Color(0xffffdcdc),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.delete_forever_outlined, color: Color(0xffb84035)),
-            SizedBox(width: 9),
-            Text(
-              'Excluir Conta',
-              style: TextStyle(color: Color(0xffb84035), fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
