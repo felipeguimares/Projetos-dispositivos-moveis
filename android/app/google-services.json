@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "88490612940",
+    "project_id": "projetodispositivosmovei-63888",
+    "storage_bucket": "projetodispositivosmovei-63888.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:88490612940:android:99f35743dcbc0db8d18a69",
+        "android_client_info": {
+          "package_name": "com.example.myapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "88490612940-hal8scphnebbroorm6i3sf8t16nipo4i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjgtF30LBgYGvJorJsCjSHCikpqnQy50I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "88490612940-hal8scphnebbroorm6i3sf8t16nipo4i.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
