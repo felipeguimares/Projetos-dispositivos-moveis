@@ -1,0 +1,7 @@
+scripts:
+  setup: |
+    set -euo pipefail
+    cd "${ORCA_WORKTREE_PATH:-.}"
+    flutter pub get
+
+setupAgentStartupPolicy: wait-for-setup
